@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAAD Manager</title>
+    <link rel="icon" type="image/png" href="https://i.ibb.co/spk67RPK/image.png">
+    <link rel="stylesheet" href="/css/style.css"> <!-- Link to external CSS -->
+
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div class="logo">
+            <img src="https://i.ibb.co/spk67RPK/image.png" alt="DAAD Manager Logo" style="height: 55px;">
+        </div>
+        <div class="header-actions">
+            <button class="glass-btn btn-lang" onclick="toggleLanguage()">
+                <i data-feather="globe"></i> <span id="lang-label">عربي</span>
+            </button>
+            <button class="glass-btn btn-primary" onclick="requestNotificationPermission()">
+                <i data-feather="bell"></i>
+                <span id="permission-status" data-i18n="notif_off">Notifications: Off</span>
+            </button>
+            <button class="glass-btn" onclick="logout()">
+                <i data-feather="log-out"></i> <span data-i18n="notif_logout">Logout</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="content">
+
+        <!-- -------------------------------------------------------------------
+        * 1. DASHBOARD PAGE
+        * ------------------------------------------------------------------- -->
+        <div class="page active" data-page="dashboard">
+            <h1 data-i18n="dashboard_title">Dashboard</h1>
+            <p style="color: var(--color-secondary);" data-i18n="welcome_msg">Welcome back. Your client management system is ready.</p>
+
+            <div class="glass-section grid-3">
+                <div class="glass-card">
+                    <h2 data-i18n="total_clients">Total Clients</h2>
+                    <p id="total-clients-stat" style="font-size: 2.5rem; font-weight: 700; color: var(--color-secondary);">0</p>
+                </div>
+                <div class="glass-card">
+                    <h2 data-i18n="pending_tasks">Pending Tasks</h2>
+                    <p id="pending-tasks-stat" style="font-size: 2.5rem; font-weight: 700; color: #FFC107;">0</p>
+                </div>
+                <div class="glass-card">
+                    <h2 data-i18n="sales_logged">Sales Logged</h2>
+                    <p id="sales-logged-stat" style="font-size: 2.5rem; font-weight: 700; color: #4CAF50;">0</p>
+                </div>
+            </div>
+
+            <div class="glass-section">
+                <h2 data-i18n="active_clients_top">Active Clients (Top 5)</h2>
+                <div class="client-list" id="quick-clients-list">
+                    <!-- Client items will be injected here -->
+                </div>
+                <button class="glass-btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="navigate('add-client')">
+                    <i data-feather="user-plus"></i> <span data-i18n="add_new_client">Add New Client</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- -------------------------------------------------------------------
+        * 2. CLIENT MANAGEMENT PAGE
+        * ------------------------------------------------------------------- -->
+        <div class="page" data-page="client-list">
+            <h1 data-i18n="client_mgmt_title">Client Management</h1>
+            <div class="glass-section">
+                <div class="flex-row">
+                    <input type="text" id="client-search" data-i18n-placeholder="search_placeholder" placeholder="Search by name, phone, or tag (#VIP)..." oninput="renderClientList()">
+                    <select id="client-filter-status" onchange="renderClientList()">
+                        <option value="" data-i18n="filter_all">All Statuses</option>
+                        <option value="Lead" data-i18n="status_lead">Prospective Lead</option>
+                        <option value="Active" data-i18n="status_active">Active Client</option>
+                        <option value="Inactive" data-i18n="status_inactive">Inactive</option>
+                        <option value="Successful Sale" data-i18n="status_sale">Successful Sale</option>
+                    </select>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="glass-btn" onclick="exportClients()"><i data-feather="download"></i> <span data-i18n="btn_export_excel">Export to Excel</span></button>
+                </div>
+
+                <div class="client-list" id="full-client-list">
+                    <!-- Client items will be injected here -->
+                </div>
+
+                <button class="glass-btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="navigate('add-client')">
+                    <i data-feather="plus-circle"></i> <span data-i18n="add_new_client">Add New Client</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="page" data-page="add-client">
+            <h1><span id="client-form-title" data-i18n="add_new_client_title">Add New Client</span></h1>
+            <form class="glass-section" id="client-form">
+                <input type="hidden" id="client-id">
+
+                <div class="flex-row">
+                    <div>
+                        <label for="name" data-i18n="label_name">Name</label>
+                        <input type="text" id="name" required data-i18n-placeholder="ph_name" placeholder="Client Name">
+                    </div>
+                    <div>
+                        <label for="phone" data-i18n="label_phone">Phone</label>
+                        <input type="tel" id="phone" required placeholder="+1 (555) 123-4567">
+                    </div>
+                </div>
+
+                <div class="flex-row">
+                    <div>
+                        <label for="category" data-i18n="label_category">Business/Industry Category</label>
+                        <input type="text" id="category" data-i18n-placeholder="ph_category" placeholder="e.g., Real Estate, Retail, Media">
+                    </div>
+                    <div>
+                        <label for="status" data-i18n="label_status">Client Status</label>
+                        <select id="status" required>
+                            <option value="Lead" data-i18n="status_lead">Prospective Lead</option>
+                            <option value="Active" selected data-i18n="status_active">Active Client</option>
+                            <option value="Inactive" data-i18n="status_inactive">Inactive</option>
+                            <option value="Successful Sale" data-i18n="status_sale">Successful Sale</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label for="tags" data-i18n="label_tags">Tags (Separate with commas)</label>
+                <input type="text" id="tags" data-i18n-placeholder="ph_tags" placeholder="e.g., VIP, Investment, Design">
+
+                <label for="preferred-contact" data-i18n="label_contact_time">Preferred Contact Times</label>
+                <input type="text" id="preferred-contact" data-i18n-placeholder="ph_contact_time" placeholder="Mon-Wed 10-12 PM">
+
+                <label for="meeting-datetime" data-i18n="label_meeting">Meeting Date/Time (Optional)</label>
+                <input type="datetime-local" id="meeting-datetime">
+
+                <label for="notes" data-i18n="label_notes">Notes</label>
+                <textarea id="notes" rows="3" data-i18n-placeholder="ph_notes" placeholder="Detailed notes about the client or project goals."></textarea>
+
+                <div class="flex-row" id="form-actions">
+                    <button type="submit" class="glass-btn btn-primary"><i data-feather="save"></i> <span data-i18n="btn_save_client">Save Client</span></button>
+                    <button type="button" class="glass-btn btn-delete" id="delete-client-btn" style="display: none;"><i data-feather="trash-2"></i> <span data-i18n="btn_delete_client">Delete Client</span></button>
+                    <button type="button" class="glass-btn" id="cancel-edit-btn" style="display: none;" onclick="cancelEdit()"><i data-feather="x"></i> <span data-i18n="btn_cancel_edit">Cancel Edit</span></button>
+                </div>
+            </form>
+        </div>
+
+        <!-- -------------------------------------------------------------------
+        * 3. CLIENT PROFILE (Detailed View)
+        * ------------------------------------------------------------------- -->
+        <div class="page" data-page="client-profile">
+            <button class="glass-btn" onclick="navigate('client-list')" style="margin-bottom: 20px;"><i data-feather="arrow-left"></i> <span data-i18n="btn_back_clients">Back to Clients</span></button>
+            <div class="glass-section">
+                <div class="client-profile-header">
+                    <div class="client-avatar" id="profile-avatar">J</div>
+                    <div style="flex-grow: 1;">
+                        <h1 id="profile-name">Client Name</h1>
+                        <p id="profile-phone" style="opacity: 0.7; margin-bottom: 5px;"></p>
+                        <span id="profile-status-badge" class="client-status-badge"></span>
+                        <button class="glass-btn" style="margin-left: 10px; padding: 5px 10px;" onclick="editClient()"><i data-feather="edit-2" style="width: 14px; height: 14px;"></i> <span data-i18n="btn_edit">Edit</span></button>
+                        <!-- NEW: Client Tags Display -->
+                        <div class="tag-list" id="profile-tags"></div>
+                    </div>
+                </div>
+
+                <div class="grid-3" style="margin-bottom: 20px;">
+                    <div class="glass-card">
+                        <p style="margin:0; font-size: 0.8rem; opacity: 0.6;" data-i18n="engagement_score">Engagement Score</p>
+                        <p id="profile-score" style="font-size: 1.8rem; font-weight: 700; color: var(--color-secondary);">0</p>
+                    </div>
+                    <div class="glass-card">
+                        <p style="margin:0; font-size: 0.8rem; opacity: 0.6;" data-i18n="label_category">Category</p>
+                        <p id="profile-category" style="font-size: 1.2rem; font-weight: 500;"></p>
+                    </div>
+                    <div class="glass-card">
+                        <p style="margin:0; font-size: 0.8rem; opacity: 0.6;" data-i18n="last_interaction">Last Interaction</p>
+                        <p id="profile-last-interaction" style="font-size: 0.9rem; font-weight: 500;"></p>
+                    </div>
+                </div>
+
+                <h2 data-i18n="log_interaction">Log Interaction</h2>
+                <div class="flex-row">
+                    <button class="glass-btn btn-primary" onclick="openInteractionModal('call')"><i data-feather="phone"></i> <span data-i18n="act_call">Call</span></button>
+                    <button class="glass-btn btn-primary" onclick="openInteractionModal('message')"><i data-feather="message-square"></i> <span data-i18n="act_message">Message</span></button>
+                    <button class="glass-btn btn-primary" onclick="openInteractionModal('meeting')"><i data-feather="calendar"></i> <span data-i18n="act_meeting">Meeting</span></button>
+                    <button class="glass-btn btn-primary" onclick="openInteractionModal('follow-up')"><i data-feather="refresh-cw"></i> <span data-i18n="act_followup">Follow-up</span></button>
+                    <button class="glass-btn btn-primary" onclick="openInteractionModal('successful sale')"><i data-feather="award"></i> <span data-i18n="act_sale">Sale!</span></button>
+                </div>
+                <div class="flex-row" style="margin-top: 20px;">
+                    <button class="glass-btn" onclick="addTaskForCurrentClient()"><i data-feather="check-square"></i> <span data-i18n="add_new_task">Add Task</span></button>
+                    <button class="glass-btn" onclick="addReminderForCurrentClient()"><i data-feather="bell"></i> <span data-i18n="add_reminder">Add Reminder</span></button>
+                </div>
+
+                <h2><span data-i18n="interaction_history">Interaction History</span> (<span id="interaction-count">0</span>)</h2>
+                <div class="interaction-log" id="interaction-history">
+                    <!-- Interaction items injected here -->
+                </div>
+            </div>
+
+            <div class="glass-section">
+                <h2 data-i18n="attached_files">Attached Files</h2>
+                <form id="file-upload-form" style="margin-bottom: 20px;">
+                    <label for="file-input" data-i18n="upload_new_file">Upload New File</label>
+                    <input type="file" id="file-input" name="file" required>
+                    <button type="submit" class="glass-btn"><i data-feather="upload-cloud"></i> Upload</button>
+                    <progress id="upload-progress" value="0" max="100" style="width: 100%; display: none; margin-top: 10px;"></progress>
+                </form>
+
+                <div id="file-list-container">
+                    <!-- File list will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- -------------------------------------------------------------------
+        * 4. TASK MANAGEMENT (NEW PAGE)
+        * ------------------------------------------------------------------- -->
+        <div class="page" data-page="tasks">
+            <h1 data-i18n="task_mgmt_title">Task and Follow-up Management</h1>
+
+            <div class="glass-section">
+                <h2 data-i18n="add_new_task">Add New Task</h2>
+                <form id="task-form">
+                    <label for="task-text" data-i18n="label_task_desc">Task Description</label>
+                    <input type="text" id="task-text" required data-i18n-placeholder="ph_task_desc" placeholder="Follow up on the visual identity design quote.">
+
+                    <div class="flex-row">
+                        <div>
+                            <label for="task-datetime" data-i18n="label_due_date">Due Date</label>
+                            <input type="datetime-local" id="task-datetime" required>
+                        </div>
+                        <div>
+                            <label for="task-client" data-i18n="label_related_client">Related Client (Optional)</label>
+                            <input list="task-client-list" id="task-client-input" placeholder="Search for a client...">
+                            <datalist id="task-client-list"></datalist>
+                        </div>
+                    </div>
+                    <button type="submit" class="glass-btn btn-primary"><i data-feather="send"></i> <span data-i18n="btn_schedule_task">Schedule Task</span></button>
+                </form>
+            </div>
+
+            <div class="glass-section">
+                <h2><span data-i18n="pending_tasks">Pending Tasks</span> (<span id="pending-tasks-count">0</span>)</h2>
+                <div class="task-list" id="pending-tasks-list">
+                    <!-- Pending tasks injected here -->
+                </div>
+
+                <h2><span data-i18n="completed_tasks">Completed Tasks</span> (<span id="completed-tasks-count">0</span>)</h2>
+                <div class="task-list" id="completed-tasks-list">
+                    <!-- Completed tasks injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- -------------------------------------------------------------------
+        * 5. ADVANCED ANALYTICS DASHBOARD
+        * ------------------------------------------------------------------- -->
+        <div class="page" data-page="analytics">
+            <h1 data-i18n="analytics_title">Advanced Analytics</h1>
+            <div class="glass-section grid-3">
+                <div class="glass-card">
+                    <h2 data-i18n="best_hour">Best Engagement Hour</h2>
+                    <p id="best-hour-stat" style="font-size: 1.8rem; font-weight: 700; color: var(--color-secondary);">--</p>
+                    <p style="margin:0; font-size: 0.8rem; opacity: 0.6;" data-i18n="best_hour_desc">The most common time for interactions to be logged.</p>
+                </div>
+                <div class="glass-card">
+                    <h2 data-i18n="avg_response">Avg. Response Time</h2>
+                    <p id="avg-response-time-stat" style="font-size: 1.8rem; font-weight: 700; color: #FFC107;">--</p>
+                    <p style="margin:0; font-size: 0.8rem; opacity: 0.6;" data-i18n="avg_response_desc">Simulated average time from follow-up to response.</p>
+                </div>
+                <div class="glass-card">
+                    <h2 data-i18n="most_active_day">Most Active Day</h2>
+                    <p id="best-day-stat" style="font-size: 1.8rem; font-weight: 700; color: var(--color-text);">--</p>
+                    <p style="margin:0; font-size: 0.8rem; opacity: 0.6;" data-i18n="most_active_day_desc">The day with the highest volume of interactions.</p>
+                </div>
+            </div>
+
+            <div class="glass-section">
+                <h2 data-i18n="filter_by_date">Filter by Date</h2>
+                <div class="flex-row">
+                    <div>
+                        <label for="analytics-start-date" data-i18n="start_date">Start Date</label>
+                        <input type="date" id="analytics-start-date" onchange="renderAnalytics()">
+                    </div>
+                    <div>
+                        <label for="analytics-end-date" data-i18n="end_date">End Date</label>
+                        <input type="date" id="analytics-end-date" onchange="renderAnalytics()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-section">
+                <h2 data-i18n="status_funnel">Client Status Funnel</h2>
+                <div class="chart-container"><canvas id="statusDistributionChart"></canvas></div>
+            </div>
+
+            <div class="glass-section">
+                <h2 data-i18n="engagement_heatmap">Engagement Heatmap (By Hour)</h2>
+                <div class="chart-container"><canvas id="engagementHeatmap"></canvas></div>
+            </div>
+
+            <!-- Admin-only filter -->
+            <div id="admin-analytics-filter" style="display: none; margin-top: 30px;">
+                <div class="glass-section">
+                    <h2>Filter Analytics by Employee</h2>
+                    <select id="employee-filter" onchange="renderAnalytics()">
+                        <option value="all">All Employees</option>
+                        <!-- Employee options will be populated here -->
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" data-page="admin">
+            <h1 data-i18n="admin_title">Admin Dashboard</h1>
+            <div class="glass-section">
+                <h2 data-i18n="admin_users">System Users</h2>
+                <div id="user-list-container" style="overflow-x: auto;"></div>
+            </div>
+        </div>
+
+        <!-- -------------------------------------------------------------------
+        * 6. NOTIFICATION CENTER
+        * ------------------------------------------------------------------- -->
+        <div class="page" data-page="notifications">
+            <h1 data-i18n="notif_center_title">Notification Center</h1>
+
+            <div class="glass-section">
+                <h2 data-i18n="add_reminder">Add Custom Reminder</h2>
+                <form id="reminder-form">
+                    <label for="reminder-text" data-i18n="label_reminder_desc">Reminder/Task</label>
+                    <input type="text" id="reminder-text" required data-i18n-placeholder="ph_reminder_desc" placeholder="Follow up with Client X on the new proposal.">
+
+                    <div class="flex-row">
+                        <div>
+                            <label for="reminder-datetime" data-i18n="label_reminder_date">Reminder Date/Time</label>
+                            <input type="datetime-local" id="reminder-datetime" required>
+                        </div>
+                        <div>
+                            <label for="reminder-client" data-i18n="label_related_client">Related Client (Optional)</label>
+                            <input list="reminder-client-list" id="reminder-client-input" placeholder="Search for a client...">
+                            <datalist id="reminder-client-list"></datalist>
+                        </div>
+                    </div>
+                    <button type="submit" class="glass-btn btn-primary"><i data-feather="send"></i> <span data-i18n="btn_schedule_reminder">Schedule Reminder</span></button>
+                </form>
+            </div>
+
+            <div class="glass-section">
+                <h2 data-i18n="scheduled_past_notif">Scheduled and Past Notifications</h2>
+                <div id="notification-list">
+                    <!-- Notifications will be injected here -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <div class="tab-bar">
+        <div class="tab-item active" data-nav="dashboard" onclick="navigate('dashboard')">
+            <i data-feather="home"></i> <span data-i18n="nav_dashboard">Dashboard</span>
+        </div>
+        <div class="tab-item" data-nav="client-list" onclick="navigate('client-list')">
+            <i data-feather="users"></i> <span data-i18n="nav_clients">Clients</span>
+        </div>
+        <div class="tab-item" data-nav="tasks" onclick="navigate('tasks')">
+            <i data-feather="check-square"></i> <span data-i18n="nav_tasks">Tasks</span>
+        </div>
+        <div class="tab-item" data-nav="analytics" onclick="navigate('analytics')">
+            <i data-feather="bar-chart-2"></i> <span data-i18n="nav_analytics">Analytics</span>
+        </div>
+        <div class="tab-item" data-nav="notifications" onclick="navigate('notifications')">
+            <i data-feather="bell"></i> <span data-i18n="nav_notifs">Notifications</span>
+        </div>
+        <div class="tab-item" data-nav="settings" onclick="showModal('settings-modal')">
+            <i data-feather="settings"></i> <span data-i18n="nav_settings">Settings</span>
+        </div>
+        <div class="tab-item" data-nav="admin" onclick="navigate('admin')" style="display: none;">
+            <i data-feather="shield"></i> <span data-i18n="nav_admin">Admin</span>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Modal (Glass Panel) -->
+<div class="glass-panel" id="settings-modal" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; max-width: 400px; width: 90%; display: none;">
+    <h2 data-i18n="nav_settings">Settings</h2>
+    <p style="color: var(--color-secondary);" data-i18n="settings_desc">Manage Application Data</p>
+    <button class="glass-btn btn-delete" style="width: 100%;" onclick="clearAllData()"><i data-feather="alert-triangle"></i> <span data-i18n="btn_clear_data">Clear All Local Data (Reset)</span></button>
+    <button class="glass-btn" style="width: 100%; margin-top: 10px;" onclick="hideModal('settings-modal')" data-i18n="btn_close">Close</button>
+</div>
+
+<!-- Interaction Brief Modal (New) -->
+<div class="glass-panel" id="interaction-modal" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 102; max-width: 400px; width: 90%; display: none;">
+    <h3 id="interaction-modal-title">Log Interaction</h3>
+    <label for="interaction-note" data-i18n="label_interaction_note">Brief / Note</label>
+    <textarea id="interaction-note" rows="3" data-i18n-placeholder="ph_interaction_note" placeholder="Add details about this interaction..."></textarea>
+    <div style="display: flex; gap: 10px; margin-top: 15px;">
+        <button class="glass-btn" onclick="hideModal('interaction-modal')" data-i18n="btn_cancel">Cancel</button>
+        <button class="glass-btn btn-primary" onclick="confirmLogInteraction()" data-i18n="btn_save">Save</button>
+    </div>
+</div>
+
+<!-- Message Box Modal (Custom Alert/Confirm) -->
+<div class="glass-panel" id="message-modal" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 101; max-width: 350px; width: 90%; display: none;">
+    <h3 id="message-modal-title" style="margin-top: 0; text-align: center;"></h3>
+    <p id="message-modal-body" style="text-align: center;"></p>
+    <div id="message-modal-actions" style="display: flex; justify-content: center; gap: 10px;">
+        <button class="glass-btn" onclick="hideModal('message-modal')">OK</button>
+    </div>
+</div>
+
+<!-- Main Application Logic -->
+<script src="/js/app.js"></script>
+
+</body>
+</html>

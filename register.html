@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - DAAD Manager</title>
+    <link rel="icon" type="image/png" href="https://i.ibb.co/spk67RPK/image.png">
+    <style>
+        :root {
+            --color-primary: #501323;
+            --color-secondary: #E0D6BC;
+            --color-text: #F2E8D8;
+            --color-glass-bg: rgba(224, 214, 188, 0.15);
+            --radius-lg: 20px;
+            --shadow-soft: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            --shadow-inset: inset 0 0 0 1px rgba(242, 232, 216, 0.1);
+            font-family: 'Inter', sans-serif;
+            color: var(--color-text);
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, #300a16 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            background: var(--color-glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(242, 232, 216, 0.1);
+            box-shadow: var(--shadow-soft), var(--shadow-inset);
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 30px;
+        }
+
+        .logo-container img {
+            height: 75px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0 0 10px 0;
+            color: var(--color-text);
+        }
+
+        p {
+            color: var(--color-secondary);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--color-secondary);
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(242, 232, 216, 0.05);
+            color: var(--color-text);
+            box-sizing: border-box;
+            font-size: 1rem;
+            border: 1px solid rgba(242, 232, 216, 0.15);
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            background: rgba(242, 232, 216, 0.1);
+            box-shadow: 0 0 0 2px var(--color-secondary);
+        }
+
+        button {
+            width: 100%;
+            background: linear-gradient(45deg, var(--color-secondary) 50%, #f7e9c5 100%);
+            color: var(--color-primary);
+            padding: 12px 18px;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 10px rgba(80, 19, 35, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(80, 19, 35, 0.5);
+        }
+
+        .error-message, .success-message {
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none; /* Hidden by default */
+        }
+        .error-message {
+            color: #FF6B6B;
+            background-color: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+        .success-message {
+            color: #4CAF50;
+            background-color: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-container">
+    <div class="logo-container">
+        <img src="https://i.ibb.co/spk67RPK/image.png" alt="DAAD Manager Logo">
+    </div>
+    <h1>Create New Account</h1>
+    <p>Join DAAD Manager to streamline your client interactions.</p>
+
+    <form id="register-form">
+        <div class="input-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required placeholder="Your Full Name">
+        </div>
+        <div class="input-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required placeholder="your@example.com">
+        </div>
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="••••••••">
+        </div>
+        <div class="input-group">
+            <label for="role">Role</label>
+            <select id="role" name="role" required>
+                <option value="employee">Employee</option>
+                <!-- Admin role should ideally only be assignable by an existing admin -->
+                <!-- <option value="admin">Admin</option> -->
+            </select>
+        </div>
+        <button type="submit">Register</button>
+    </form>
+    <div id="message-display" class="error-message"></div>
+    <p style="margin-top: 20px; font-size: 0.9rem;">
+        Already have an account? 
+        <a href="/login.html" style="color: var(--color-secondary); text-decoration: underline;">Login here</a>
+    </p>
+</div>
+
+<script>
+    const registerForm = document.getElementById('register-form');
+    const messageDisplay = document.getElementById('message-display');
+
+    registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        messageDisplay.style.display = 'none';
+        messageDisplay.classList.remove('error-message', 'success-message');
+
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const role = document.getElementById('role').value;
+
+        try {
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, email, password, role })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                messageDisplay.textContent = data.message || 'Registration successful! You can now log in.';
+                messageDisplay.classList.add('success-message');
+                messageDisplay.style.display = 'block';
+                registerForm.reset(); // Clear the form
+                setTimeout(() => {
+                    window.location.href = '/login.html'; // Redirect to login after a delay
+                }, 2000);
+            } else {
+                messageDisplay.textContent = data.error || 'Registration failed. Please try again.';
+                messageDisplay.classList.add('error-message');
+                messageDisplay.style.display = 'block';
+            }
+        } catch (error) {
+            console.error('Registration request failed:', error);
+            messageDisplay.textContent = 'An unexpected error occurred. Please try again later.';
+            messageDisplay.classList.add('error-message');
+            messageDisplay.style.display = 'block';
+        }
+    });
+</script>
+
+</body>
+</html>
